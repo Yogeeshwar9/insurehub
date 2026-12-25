@@ -1,0 +1,4 @@
+CREATE DATABASE auth_db;
+CREATE DATABASE policy_db;
+CREATE DATABASE claims_db;
+CREATE DATABASE notification_db;
