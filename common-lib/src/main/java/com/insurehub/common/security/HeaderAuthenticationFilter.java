@@ -42,6 +42,7 @@ public class HeaderAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
+        final CurrentUser currentUser;
         try {
             UUID id = UUID.fromString(userId.trim());
             Set<String> roles = Arrays.stream(rolesHeader.split(","))
@@ -49,20 +50,23 @@ public class HeaderAuthenticationFilter extends OncePerRequestFilter {
                     .filter(role -> !role.isEmpty())
                     .map(String::toUpperCase)
                     .collect(Collectors.toUnmodifiableSet());
-
-            CurrentUser currentUser = new CurrentUser(id, email.trim(), roles);
-            var authorities = roles.stream()
-                    .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
-                    .toList();
-
-            var authentication = new UsernamePasswordAuthenticationToken(
-                    currentUser, null, authorities);
-            SecurityContextHolder.getContext().setAuthentication(authentication);
-            filterChain.doFilter(request, response);
+            if (roles.isEmpty()) {
+                throw new IllegalArgumentException("At least one role is required");
+            }
+            currentUser = new CurrentUser(id, email.trim(), roles);
         } catch (IllegalArgumentException exception) {
             SecurityContextHolder.clearContext();
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid identity headers");
+            return;
         }
+
+        var authorities = currentUser.roles().stream()
+                .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
+                .toList();
+        var authentication = new UsernamePasswordAuthenticationToken(
+                currentUser, null, authorities);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+        filterChain.doFilter(request, response);
     }
 
     private boolean isBlank(String value) {
