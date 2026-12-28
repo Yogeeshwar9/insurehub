@@ -1,0 +1,47 @@
+package com.insurehub.common.exception;
+
+import org.springframework.http.HttpStatus;
+
+public enum ErrorCode {
+    VALIDATION_FAILED(HttpStatus.BAD_REQUEST),
+    MALFORMED_REQUEST(HttpStatus.BAD_REQUEST),
+
+    UNAUTHORIZED(HttpStatus.UNAUTHORIZED),
+    TOKEN_INVALID(HttpStatus.UNAUTHORIZED),
+    TOKEN_EXPIRED(HttpStatus.UNAUTHORIZED),
+    INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED),
+
+    FORBIDDEN(HttpStatus.FORBIDDEN),
+    ACCOUNT_DISABLED(HttpStatus.FORBIDDEN),
+
+    RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND),
+
+    DUPLICATE_RESOURCE(HttpStatus.CONFLICT),
+    INVALID_STATE_TRANSITION(HttpStatus.CONFLICT),
+    OPTIMISTIC_LOCK_CONFLICT(HttpStatus.CONFLICT),
+    IDEMPOTENCY_CONFLICT(HttpStatus.CONFLICT),
+
+    IDEMPOTENCY_KEY_REUSED(HttpStatus.UNPROCESSABLE_ENTITY),
+    BUSINESS_RULE_VIOLATION(HttpStatus.UNPROCESSABLE_ENTITY),
+    POLICY_NOT_ACTIVE(HttpStatus.UNPROCESSABLE_ENTITY),
+    CLAIM_AMOUNT_EXCEEDS_COVERAGE(HttpStatus.UNPROCESSABLE_ENTITY),
+    DOCUMENTS_REQUIRED(HttpStatus.UNPROCESSABLE_ENTITY),
+
+    FILE_TOO_LARGE(HttpStatus.PAYLOAD_TOO_LARGE),
+    UNSUPPORTED_FILE_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE),
+
+    TOO_MANY_REQUESTS(HttpStatus.TOO_MANY_REQUESTS),
+
+    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR),
+    UPSTREAM_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE);
+
+    private final HttpStatus status;
+
+    ErrorCode(HttpStatus status) {
+        this.status = status;
+    }
+
+    public HttpStatus getStatus() {
+        return status;
+    }
+}
